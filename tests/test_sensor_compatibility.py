@@ -617,6 +617,117 @@ async def test_declared_waste_types_visibility_and_customizations_are_independen
     [
         {
             "records": [],
+            "types": [PAPER, ORGANIC],
+            "source_attributes": {
+                "SELECT_WASTE_TYPES": True,
+                "WASTE_TYPES": [PAPER, ORGANIC],
+            },
+        }
+    ],
+    indirect=True,
+)
+async def test_individual_waste_type_form_prefills_and_clears_all_overrides(
+    running_entry, ha
+):
+    from homeassistant.helpers.data_entry_flow import FlowManagerResourceView
+
+    entry, _ = running_entry
+    original = {
+        "show": True,
+        "use_dedicated_calendar": True,
+        "alias": "Bio-indiv.",
+        "dedicated_calendar_title": "Bio calendar",
+        "icon": "mdi:leaf",
+        "picture": "/local/bio.png",
+        "color": "#FF0000",
+        "day_offset": 0,
+    }
+    paper = {"show": True, "use_dedicated_calendar": True, "alias": "Paper-indiv."}
+
+    async def commit(rules):
+        ha.config_entries.async_update_entry(
+            entry, options={**entry.options, "customize": rules}
+        )
+        await ha.async_block_till_done()
+
+    async def select(organic_mode, paper_mode="standard"):
+        flow = SensorOptionsFlow(entry)
+        flow.hass = ha
+        form = await flow.async_step_waste_types_modes(
+            {"paper": paper_mode, "organic": organic_mode}
+        )
+        return flow, form
+
+    def frontend_values(form):
+        # Use the actual HA HTTP serialization, not only Python schema markers.
+        data = FlowManagerResourceView(ha.config_entries.options)._prepare_result_json(
+            form
+        )["data_schema"]
+        return {
+            field["name"]: value
+            for field in data
+            if (
+                value := (field.get("description") or {}).get(
+                    "suggested_value", field.get("default")
+                )
+            )
+            is not None
+            and value != ""
+        }
+
+    await commit({"paper": paper, "organic": original})
+    # Two consecutive individual dialogs must use each type's own input.
+    flow, form = await select("individual", "individual")
+    assert frontend_values(form)["alias"] == paper["alias"]
+    form = await flow.async_step_customize(form["data_schema"](frontend_values(form)))
+    inputs = frontend_values(form)
+    assert inputs == {k: v for k, v in original.items() if k != "show"} | {
+        "delete": False
+    }
+    inputs["color"] = "#123456"
+    saved = await flow.async_step_customize(form["data_schema"](inputs))
+    modified = {**original, "color": "#123456"}
+    assert saved["data"]["customize"] == {"paper": paper, "organic": modified}
+    await commit(saved["data"]["customize"])
+
+    # Disable and reactivate as individual: all stored values reappear.
+    _, saved = await select("disabled")
+    assert saved["data"]["customize"]["organic"] == {**modified, "show": False}
+    await commit(saved["data"]["customize"])
+    flow, form = await select("individual")
+    inputs = frontend_values(form)
+    assert inputs == {k: v for k, v in modified.items() if k != "show"} | {
+        "delete": False
+    }
+    # HA omits a cleared field; whitespace is likewise not a custom name.
+    inputs.pop("alias")
+    inputs["dedicated_calendar_title"] = "  "
+    saved = await flow.async_step_customize(form["data_schema"](inputs))
+    expected = {
+        k: v
+        for k, v in modified.items()
+        if k not in ("alias", "dedicated_calendar_title")
+    }
+    assert saved["data"]["customize"]["organic"] == expected
+    await commit(saved["data"]["customize"])
+    flow, form = await select("individual")
+    inputs = frontend_values(form)
+    assert "alias" not in inputs and "dedicated_calendar_title" not in inputs
+    assert inputs["day_offset"] == 0
+    # Removing every optional value inherits all defaults again.
+    saved = await flow.async_step_customize(form["data_schema"]({}))
+    assert saved["data"]["customize"]["organic"] == {
+        "show": True,
+        "use_dedicated_calendar": True,
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "running_entry",
+    [
+        {
+            "records": [],
             "types": [GENERAL_WASTE, PAPER, RECYCLABLES, ORGANIC],
             "source_attributes": {
                 "STANDALONE_DEDICATED_CALENDARS": True,

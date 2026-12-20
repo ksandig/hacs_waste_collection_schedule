@@ -402,23 +402,43 @@ def waste_type_mode_fields(selectable, current):
     }
 
 
+CUSTOMIZE_OPTIONAL_OVERRIDES = (
+    CONF_ALIAS,
+    CONF_ICON,
+    CONF_PICTURE,
+    "color",
+    CONF_DEDICATED_CALENDAR_TITLE,
+    CONF_DAY_OFFSET,
+)
+
+
+def normalize_customize_input(values: dict[str, Any]) -> dict[str, Any]:
+    """An empty optional override means inherit, not an empty name or icon."""
+    return {
+        key: value
+        for key, value in values.items()
+        if key not in CUSTOMIZE_OPTIONAL_OVERRIDES
+        or (value is not None and not (isinstance(value, str) and not value.strip()))
+    }
+
+
 def get_customize_schema(defaults: dict[str, Any] | None = None):
     if defaults is None:
         defaults = {}
 
+    defaults = normalize_customize_input(defaults)
+
     def suggested(key):
-        return (
-            {"suggested_value": defaults[key]}
-            if defaults.get(key) is not None
-            else None
-        )
+        # A suggested value pre-fills the actual HA form, but unlike a schema
+        # default it is not restored by validation when the user clears it.
+        return {"suggested_value": defaults.get(key)}
 
     schema = {
-        vol.Optional(CONF_ALIAS, description=suggested(CONF_ALIAS)): str,
+        vol.Optional(CONF_ALIAS, description=suggested(CONF_ALIAS)): TextSelector(),
         vol.Optional(CONF_SHOW, default=defaults.get(CONF_SHOW, True)): cv.boolean,
         vol.Optional(CONF_ICON, description=suggested(CONF_ICON)): IconSelector(),
-        vol.Optional(CONF_PICTURE, description=suggested(CONF_PICTURE)): str,
-        vol.Optional("color", description=suggested("color")): str,
+        vol.Optional(CONF_PICTURE, description=suggested(CONF_PICTURE)): TextSelector(),
+        vol.Optional("color", description=suggested("color")): TextSelector(),
         vol.Optional(
             CONF_USE_DEDICATED_CALENDAR,
             default=defaults.get(CONF_USE_DEDICATED_CALENDAR, UNDEFINED),
@@ -426,7 +446,7 @@ def get_customize_schema(defaults: dict[str, Any] | None = None):
         vol.Optional(
             CONF_DEDICATED_CALENDAR_TITLE,
             description=suggested(CONF_DEDICATED_CALENDAR_TITLE),
-        ): str,
+        ): TextSelector(),
         # Empty = not set: the source-level day_offset applies. A value
         # (including 0) replaces it for this collection type.
         vol.Optional(CONF_DAY_OFFSET, description=suggested(CONF_DAY_OFFSET)): int,
@@ -1537,7 +1557,7 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
         errors = {}
 
         if user_input is not None:
-            user_input = dict(user_input)
+            user_input = normalize_customize_input(user_input)
             try:
                 if user_input.get("color"):
                     user_input["color"] = validate_color(user_input["color"])

@@ -14,7 +14,11 @@ from homeassistant.helpers.selector import (
 )
 
 from . import const
-from .config_flow import get_customize_schema, waste_type_mode_fields
+from .config_flow import (
+    get_customize_schema,
+    normalize_customize_input,
+    waste_type_mode_fields,
+)
 from .const import DOMAIN
 from .default_sensors import catalogue
 from .sensor_model import (
@@ -658,7 +662,9 @@ class SensorOptionsFlow(OptionsFlow):
         current = self._options.get("customize", {}).get(key, {})
         errors = {}
         if user_input is not None:
-            values = {k: v for k, v in user_input.items() if k != "delete"}
+            values = normalize_customize_input(
+                {k: v for k, v in user_input.items() if k != "delete"}
+            )
             try:
                 if values.get("color") and not user_input.get("delete"):
                     values["color"] = validate_color(values["color"])
