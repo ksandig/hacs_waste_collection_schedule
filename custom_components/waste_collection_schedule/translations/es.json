@@ -37036,11 +37036,13 @@
       "waste_types": {
         "title": "Tipos de residuo",
         "data": {
-          "types": "Tipos de residuo"
+          "enabled_types": "Tipos de residuo",
+          "types": "Personalización de tipos de recogida: selección (opcional)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Select at least one valid collection type.",
       "time_format": "Las horas deben indicarse en formato HH:MM.",
       "invalid_template": "La plantilla no es válida. Revisa la sintaxis y vuelve a intentarlo.",
       "name_exists": "Ya existe un sensor con ese nombre. Elige otro nombre.",

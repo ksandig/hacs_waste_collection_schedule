@@ -28,6 +28,15 @@ class Source(BaseSource):
     COUNTRY = "de"
     RAISE_ON_EMPTY = True
     SELECT_WASTE_TYPES = True
+    # These are API codes, not names of separate bins or collection services.
+    TECHNICAL_WASTE_TYPE_LABELS = frozenset({"r", "p", "l", "b"})
+    STANDALONE_DEDICATED_CALENDARS = True
+    CALENDAR_COLORS: ClassVar[dict[str, str]] = {
+        wt.GENERAL_WASTE.id: "#757575",
+        wt.PAPER.id: "#2196F3",
+        wt.RECYCLABLES.id: "#FBC02D",
+        wt.ORGANIC.id: "#795548",
+    }
 
     WASTE_TYPES: ClassVar[list] = [
         wt.GENERAL_WASTE,

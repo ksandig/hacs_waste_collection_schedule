@@ -469,7 +469,31 @@ def apply_sensor_translations(translations, language):
         for key in ("event_index", "value_template", "date_template", "color")
     }
     options["sensor_advanced"] = {"title": labels["advanced"], "data": advanced_labels}
-    options["waste_types"] = {"title": waste, "data": {"types": labels["types"]}}
+    config_steps = translations["config"]["step"]
+    enabled_label = (
+        config_steps.get("flow_type", {}).get("data", {}).get("enabled_types", waste)
+    )
+    customize_label = config_steps.get("customize_select", {}).get(
+        "title", labels["types"]
+    )
+    options["waste_types"] = {
+        "title": waste,
+        "data": {
+            "enabled_types": {
+                "de": "Aktivierte Abfallarten",
+                "en": "Enabled collection types",
+            }.get(language, enabled_label),
+            "types": {
+                "de": "Abfallarten individuell anpassen (optional)",
+                "en": "Customize collection types (optional)",
+            }.get(language, customize_label),
+        },
+    }
+    translations["options"].setdefault("error", {})["invalid_waste_selection"] = (
+        translations["config"]
+        .get("error", {})
+        .get("invalid_waste_selection", "Select at least one valid collection type.")
+    )
     options.pop("sensor", None)
     for context in ("config", "options"):
         translations.setdefault(context, {}).setdefault("error", {})[

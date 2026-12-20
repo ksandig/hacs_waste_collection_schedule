@@ -37045,11 +37045,13 @@
       "waste_types": {
         "title": "Affaldstyper",
         "data": {
-          "types": "Affaldstyper"
+          "enabled_types": "Affaldstyper",
+          "types": "Afhentnings Type Tilpasning: Vælg (Valgfri)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Vælg mindst én gyldig affaldstype.",
       "time_format": "Tid skal angives i HH:MM format.",
       "invalid_template": "Skabelonen er ugyldig. Tjek venligst din syntax og prøv igen.",
       "name_exists": "Sensor navnet findes allerede. Vælg venligst et andet navn.",

@@ -37041,11 +37041,13 @@
       "waste_types": {
         "title": "Jätelajit",
         "data": {
-          "types": "Jätelajit"
+          "enabled_types": "Jätelajit",
+          "types": "Jätelajien mukautus: valitse (valinnainen)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Select at least one valid collection type.",
       "time_format": "Ajat on annettava muodossa HH:MM.",
       "invalid_template": "Malli on virheellinen. Tarkista syntaksi ja yritä uudelleen.",
       "name_exists": "Anturin nimi on jo käytössä. Valitse toinen nimi.",

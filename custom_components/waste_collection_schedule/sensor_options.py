@@ -504,27 +504,69 @@ class SensorOptionsFlow(OptionsFlow):
             self._records.append(record)
         return self._finish_sensor_options()
 
+    async def _declared_waste_types(self):
+        from .waste_collection_schedule.waste_types import display_name
+
+        if self.manager:
+            types = self.manager.coordinator.shell.selectable_waste_types
+        else:
+            module = await self.hass.async_add_executor_job(
+                import_module,
+                f"waste_collection_schedule.source.{self._entry.data['name']}",
+            )
+            types = (
+                getattr(module.Source, "WASTE_TYPES", ())
+                if getattr(module.Source, "SELECT_WASTE_TYPES", False)
+                else ()
+            )
+        return {
+            wt.id: self._entry.options.get("customize", {}).get(wt.id, {}).get("alias")
+            or display_name(wt, self.hass.config.language)
+            for wt in types
+        }
+
     async def async_step_waste_types(self, user_input=None):
-        labels = {**self.type_labels}
+        selectable = await self._declared_waste_types()
+        labels = {**selectable, **self.type_labels}
         labels.update({label: label for label in self.raw_labels})
-        labels.update({key: key for key in self._entry.options.get("customize", {})})
+        current = self._entry.options.get("customize", {})
+        for key in current:
+            labels.setdefault(key, key)
+        errors = {}
+        enabled = [key for key in selectable if current.get(key, {}).get("show", True)]
         if user_input is not None:
-            self._options = deepcopy(dict(self._entry.options))
-            self._customize_base = deepcopy(self._options.get("customize", {}))
-            self._customize_select = user_input.get("types", [])
-            self._customize_select_idx = 0
-            return await self.async_step_customize()
+            enabled = user_input.get("enabled_types", enabled)
+            if selectable and (not enabled or not set(enabled) <= selectable.keys()):
+                errors["enabled_types"] = "invalid_waste_selection"
+            else:
+                self._options = deepcopy(dict(self._entry.options))
+                self._customize_base = deepcopy(current)
+                self._customize_select = list(
+                    dict.fromkeys(user_input.get("types", []))
+                )
+                self._customize_select_idx = 0
+                self._visibility_keys = set(selectable)
+                self._visibility_changes = []
+                for key in selectable:
+                    before = current.get(key, {}).get("show", True)
+                    if before != (key in enabled):
+                        self._visibility_changes.append(key)
+                        self._options.setdefault("customize", {}).setdefault(key, {})[
+                            "show"
+                        ] = key in enabled
+                return await self.async_step_customize()
+        fields = {}
+        if selectable:
+            fields[vol.Required("enabled_types", default=enabled)] = choices(
+                [{"value": k, "label": v} for k, v in selectable.items()], multiple=True
+            )
+        fields[vol.Optional("types")] = choices(
+            [{"value": k, "label": v} for k, v in labels.items()],
+            multiple=True,
+            custom_value=True,
+        )
         return self.async_show_form(
-            step_id="waste_types",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional("types"): choices(
-                        [{"value": k, "label": v} for k, v in labels.items()],
-                        multiple=True,
-                        custom_value=True,
-                    )
-                }
-            ),
+            step_id="waste_types", data_schema=vol.Schema(fields), errors=errors
         )
 
     async def async_step_customize(self, user_input=None):
@@ -532,14 +574,16 @@ class SensorOptionsFlow(OptionsFlow):
 
         if self._customize_select_idx >= len(self._customize_select):
             current = deepcopy(dict(self._entry.options.get("customize", {})))
-            for key in self._customize_select:
+            for key in dict.fromkeys(
+                [*self._customize_select, *getattr(self, "_visibility_changes", [])]
+            ):
                 if key in self._options.get("customize", {}):
                     current[key] = _merge_fields(
                         self._customize_base.get(key, {}),
                         self._options["customize"][key],
                         current.get(key, {}),
                     )
-                else:
+                elif key in self._customize_select and key in self._customize_base:
                     current.pop(key, None)
             return self.async_create_entry(
                 data={**self._entry.options, "customize": current}
@@ -558,13 +602,23 @@ class SensorOptionsFlow(OptionsFlow):
                 errors["base"] = "invalid_sensor"
             else:
                 customizations = self._options.setdefault("customize", {})
-                if user_input.get("delete"):
+                if key in getattr(self, "_visibility_keys", set()):
+                    # Visibility belongs to the checkbox screen, even on reset.
+                    values.pop("show", None)
+                    if user_input.get("delete"):
+                        values = {}
+                    if "show" in current:
+                        values["show"] = current["show"]
+                    customizations[key] = values
+                elif user_input.get("delete"):
                     customizations.pop(key, None)
                 else:
                     customizations[key] = values
                 self._customize_select_idx += 1
                 return await self.async_step_customize()
         schema = get_customize_schema(current if user_input is None else user_input)
+        if key in getattr(self, "_visibility_keys", set()):
+            schema.pop(vol.Optional("show"), None)
         schema[vol.Optional("delete", default=False)] = bool
         return self.async_show_form(
             step_id="customize",

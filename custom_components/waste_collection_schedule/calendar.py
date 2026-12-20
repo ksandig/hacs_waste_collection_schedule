@@ -57,6 +57,8 @@ class WasteCollectionCalendar(CalendarEntity):
         api: WasteCollectionApi | None = None,
         include_types: set[str] | None = None,
         exclude_types: set[str] | None = None,
+        standalone: bool = False,
+        initial_color: str | None = None,
     ):
         self._api = api
         self._coordinator = coordinator
@@ -67,8 +69,15 @@ class WasteCollectionCalendar(CalendarEntity):
         self._unique_id = unique_id
         self._attr_unique_id = unique_id
 
-        if coordinator:
+        # A standalone calendar is still owned by its config entry; only the
+        # device association is omitted. HA retains the existing unique/entity
+        # ID and user options when registering it again.
+        if coordinator and not standalone:
             self._attr_device_info = coordinator.device_info
+        # Supported by newer HA CalendarEntity versions; older versions simply
+        # ignore the attribute. HA reads it only when creating registry options.
+        if initial_color is not None:
+            self._attr_initial_color = initial_color
 
     async def async_added_to_hass(self) -> None:
         """When entity is added to hass."""
@@ -189,6 +198,8 @@ def create_calendar_entries(
                     name=shell.get_calendar_title_for_type(type),
                     include_types={type},
                     unique_id=calc_unique_calendar_id(shell, type, base_id=base_id),
+                    standalone=shell.standalone_dedicated_calendars,
+                    initial_color=shell.get_initial_calendar_color(type),
                 )
             )
 

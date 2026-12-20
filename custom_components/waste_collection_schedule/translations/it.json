@@ -37044,11 +37044,13 @@
       "waste_types": {
         "title": "Tipi di rifiuti",
         "data": {
-          "types": "Tipi di rifiuti"
+          "enabled_types": "Tipi di rifiuti",
+          "types": "Personalizzazione Tipo di Raccolta: Seleziona (opzionale)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Seleziona almeno un tipo di rifiuto valido.",
       "time_format": "Gli orari devono essere forniti nel formato HH:MM.",
       "invalid_template": "Il modello non è valido. Si prega di controllare la sintassi e riprovare.",
       "name_exists": "Il nome del sensore esiste già. Si prega di scegliere un nome diverso.",

@@ -37036,11 +37036,13 @@
       "waste_types": {
         "title": "Rodzaje odpadów",
         "data": {
-          "types": "Rodzaje odpadów"
+          "enabled_types": "Rodzaje odpadów",
+          "types": "Dostosowanie rodzaju wywozu: wybierz (opcjonalnie)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Select at least one valid collection type.",
       "time_format": "Czas należy podawać w formacie HH:MM.",
       "invalid_template": "Szablon jest nieprawidłowy. Sprawdź składnię i spróbuj ponownie.",
       "name_exists": "Nazwa sensora już istnieje. Wybierz inną nazwę.",

@@ -37122,11 +37122,13 @@
       "waste_types": {
         "title": "Waste types",
         "data": {
-          "types": "Waste types"
+          "enabled_types": "Enabled collection types",
+          "types": "Customize collection types (optional)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Select at least one valid collection type.",
       "time_format": "Times must be given in HH:MM format.",
       "invalid_template": "The template is invalid. Please check the syntax and try again.",
       "name_exists": "The sensor name already exists. Please choose a different name.",

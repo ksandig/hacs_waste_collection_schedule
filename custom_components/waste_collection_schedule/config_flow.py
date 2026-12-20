@@ -1033,7 +1033,7 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
             ]
             self._customize_targets.extend(
                 {"value": label, "label": label}
-                for label in raw_labels_of(resp)
+                for label in raw_labels_of(resp, source_cls)
                 if label not in customize_labels
             )
         except SourceArgumentSuggestionsExceptionBase as e:

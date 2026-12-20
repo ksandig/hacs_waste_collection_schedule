@@ -37262,11 +37262,13 @@
       "waste_types": {
         "title": "Types de déchets",
         "data": {
-          "types": "Types de déchets"
+          "enabled_types": "Types de déchets",
+          "types": "Personnalisation des Types de Collecte : Sélectionner (optionnel)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Sélectionnez au moins un type de déchet valide.",
       "invalid_sensor": "Vérifiez les paramètres du capteur, les modèles et la couleur #RRGGBB."
     }
   },

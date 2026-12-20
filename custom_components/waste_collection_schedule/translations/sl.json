@@ -37043,11 +37043,13 @@
       "waste_types": {
         "title": "Vrste odpadkov",
         "data": {
-          "types": "Vrste odpadkov"
+          "enabled_types": "Vrste odpadkov",
+          "types": "Collection Type Customization: Select (optional)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Izberite vsaj eno veljavno vrsto odpadkov.",
       "time_format": "Times must be given in HH:MM format.",
       "invalid_template": "The template is invalid. Please check the syntax and try again.",
       "name_exists": "The sensor name already exists. Please choose a different name.",

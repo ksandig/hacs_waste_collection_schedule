@@ -37036,11 +37036,13 @@
       "waste_types": {
         "title": "Vrste otpada",
         "data": {
-          "types": "Vrste otpada"
+          "enabled_types": "Vrste otpada",
+          "types": "Prilagodba vrste odvoza: odabir (neobavezno)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Select at least one valid collection type.",
       "time_format": "Vrijeme mora biti uneseno u formatu HH:MM.",
       "invalid_template": "Predložak nije valjan. Provjerite sintaksu i pokušajte ponovno.",
       "name_exists": "Naziv senzora već postoji. Odaberite drugi naziv.",

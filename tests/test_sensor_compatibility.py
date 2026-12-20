@@ -434,3 +434,158 @@ def test_generated_common_translations_cover_project_language_contract():
         assert COMMON_LABELS[path.stem]["confirm_description"] in confirmation
         assert content["exceptions"]["type_unavailable"]["message"]
         json.dumps(content)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "running_entry",
+    [
+        {
+            "records": [],
+            "options": {
+                "customize": {
+                    "paper": {
+                        "alias": "Papier",
+                        "dedicated_calendar_title": "Papier",
+                        "use_dedicated_calendar": True,
+                    }
+                }
+            },
+        }
+    ],
+    indirect=True,
+)
+async def test_standalone_calendar_retains_registry_and_user_color(running_entry, ha):
+    from custom_components.waste_collection_schedule.calendar import (
+        WasteCollectionCalendar,
+    )
+
+    entry, source = running_entry
+    registry = er.async_get(ha)
+    uid = entry.entry_id + "_paper_calendar"
+    eid = registry.async_get_entity_id("calendar", DOMAIN, uid)
+    old = registry.async_get(eid)
+    assert old.device_id is not None
+    registry.async_update_entity(
+        eid, new_entity_id="calendar.legacy_paper", name="My paper"
+    )
+    eid = "calendar.legacy_paper"
+    supports_color = hasattr(WasteCollectionCalendar, "initial_color")
+    if supports_color:
+        registry.async_update_entity_options(eid, "calendar", {"color": "#ABCDEF"})
+    source.STANDALONE_DEDICATED_CALENDARS = True
+    source.CALENDAR_COLORS = {"paper": "#2196F3"}
+    assert await ha.config_entries.async_reload(entry.entry_id)
+    await ha.async_block_till_done()
+    saved = registry.async_get(eid)
+    assert saved.id == old.id
+    assert saved.device_id is None
+    assert saved.name == "My paper"
+    assert saved.unique_id == uid
+    assert ha.states.get(eid).attributes["friendly_name"] == "My paper"
+    if supports_color:
+        assert saved.options["calendar"]["color"] == "#ABCDEF"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "running_entry",
+    [
+        {
+            "records": [],
+            "source_attributes": {
+                "STANDALONE_DEDICATED_CALENDARS": True,
+                "CALENDAR_COLORS": {"paper": "#2196F3"},
+            },
+            "options": {
+                "customize": {
+                    "paper": {
+                        "dedicated_calendar_title": "Papier",
+                        "use_dedicated_calendar": True,
+                    }
+                }
+            },
+        }
+    ],
+    indirect=True,
+)
+async def test_new_standalone_calendar_has_exact_name_and_initial_color(
+    running_entry, ha
+):
+    from custom_components.waste_collection_schedule.calendar import (
+        WasteCollectionCalendar,
+    )
+
+    entry, _ = running_entry
+    registry = er.async_get(ha)
+    eid = registry.async_get_entity_id(
+        "calendar", DOMAIN, entry.entry_id + "_paper_calendar"
+    )
+    saved = registry.async_get(eid)
+    assert saved.device_id is None
+    assert ha.states.get(eid).attributes["friendly_name"] == "Papier"
+    if hasattr(WasteCollectionCalendar, "initial_color"):
+        assert saved.options["calendar"]["color"] == "#2196F3"
+
+
+@pytest.mark.asyncio
+async def test_declared_waste_types_visibility_and_customizations_are_independent(
+    running_entry, ha
+):
+    from waste_collection_schedule.waste_types import (
+        GENERAL_WASTE,
+        ORGANIC,
+        PAPER,
+        RECYCLABLES,
+    )
+
+    entry, source = running_entry
+    source.SELECT_WASTE_TYPES = True
+    source.WASTE_TYPES = [GENERAL_WASTE, PAPER, RECYCLABLES, ORGANIC]
+    original = {
+        "paper": {
+            "alias": "Papier",
+            "color": "#123456",
+            "use_dedicated_calendar": True,
+        },
+        "organic": {"show": False, "alias": "Bio"},
+    }
+    ha.config_entries.async_update_entry(
+        entry, options={**entry.options, "customize": original}
+    )
+    await ha.async_block_till_done()
+    flow = SensorOptionsFlow(entry)
+    flow.hass = ha
+    source.TECHNICAL_WASTE_TYPE_LABELS = frozenset({"b", "l", "p", "r"})
+    flow.manager.coordinator.shell._raw_labels = ["b", "l", "p", "r"]
+    assert (
+        not {c["value"] for c in flow._filter_choices()}
+        & source.TECHNICAL_WASTE_TYPE_LABELS
+    )
+    form = await flow.async_step_waste_types()
+    choices = next(
+        v for k, v in form["data_schema"].schema.items() if str(k) == "types"
+    )
+    assert (
+        not {c["value"] for c in choices.config["options"]}
+        & source.TECHNICAL_WASTE_TYPE_LABELS
+    )
+    submitted = form["data_schema"]({})
+    assert submitted["enabled_types"] == ["general_waste", "paper", "recyclables"]
+    invalid = await flow.async_step_waste_types({"enabled_types": []})
+    assert invalid["errors"] == {"enabled_types": "invalid_waste_selection"}
+    saved = await flow.async_step_waste_types(
+        {"enabled_types": ["general_waste", "organic"]}
+    )
+    rules = saved["data"]["customize"]
+    assert rules["paper"] == {**original["paper"], "show": False}
+    assert rules["organic"] == {"show": True, "alias": "Bio"}
+    assert rules["recyclables"] == {"show": False}
+    assert saved["data"]["sensors"] == entry.options["sensors"]
+    form = await flow.async_step_waste_types(
+        {"enabled_types": ["general_waste", "recyclables"], "types": ["paper"]}
+    )
+    assert "show" not in {str(k) for k in form["data_schema"].schema}
+    saved = await flow.async_step_customize({"delete": True})
+    assert saved["data"]["customize"]["paper"] == {"show": False}
+    assert saved["data"]["customize"]["organic"] == original["organic"]

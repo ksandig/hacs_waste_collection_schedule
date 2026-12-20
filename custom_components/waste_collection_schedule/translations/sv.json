@@ -37042,11 +37042,13 @@
       "waste_types": {
         "title": "Avfallstyper",
         "data": {
-          "types": "Avfallstyper"
+          "enabled_types": "Avfallstyper",
+          "types": "Anpassa hämtningstyper: välj (valfritt)"
         }
       }
     },
     "error": {
+      "invalid_waste_selection": "Select at least one valid collection type.",
       "time_format": "Tider måste anges i formatet HH:MM.",
       "invalid_template": "Mallen är ogiltig. Kontrollera syntaxen och försök igen.",
       "name_exists": "Sensornamnet finns redan. Välj ett annat namn.",

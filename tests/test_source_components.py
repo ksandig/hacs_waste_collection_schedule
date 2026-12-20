@@ -101,6 +101,41 @@ def test_ekm_falkenau_waste_filter_preserves_next_dates():
     ]
 
 
+def test_ekm_technical_labels_are_not_offered_but_remain_filterable():
+    from waste_collection_schedule.source.ekm_mittelsachsen_de import Source
+    from waste_collection_schedule.source_shell import (
+        Customize,
+        SourceShell,
+        raw_labels_of,
+    )
+
+    source = Source(city="Flöha OT Falkenau")
+    rows = [Source.transform((date(2099, 1, 1), code)) for code in ("r", "p", "l", "b")]
+    assert raw_labels_of(rows) == ["b", "l", "p", "r"]
+    assert raw_labels_of(rows, Source) == []
+    with patch.object(source, "fetch", return_value=rows):
+        shell = SourceShell(
+            source=source,
+            customize={"b": Customize("b", show=False)},
+            title="EKM",
+            description="",
+            url=None,
+            calendar_title=None,
+            unique_id="ekm",
+            day_offset=0,
+        )
+        assert shell.fetch()
+        assert shell.raw_labels == []
+        shell._raw_labels = ["b", "l", "p", "r"]  # older persisted cache
+        assert shell.raw_labels == []
+        assert {row.original_label for row in shell._entries} == {"r", "p", "l"}
+    assert shell.standalone_dedicated_calendars
+    assert shell.get_initial_calendar_color("paper") == "#2196F3"
+    shell._customize["paper"] = Customize("paper", color="#123456")
+    assert shell.get_initial_calendar_color("paper") == "#123456"
+    assert shell.get_initial_calendar_color("unknown") is None
+
+
 def test_avfallsapp_temab_config_flow_searches_addresses_after_device_registration() -> (
     None
 ):
