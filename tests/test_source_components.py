@@ -24,6 +24,83 @@ SOURCES_TO_EXCLUDE = ["__init__.py", "example.py"]
 SOURCES_EXCLUDE_TEST_CASE_CHECK = ["multiple"]
 
 
+def test_ekm_uses_year_specific_ids_and_tolerates_unpublished_next_year():
+    """The real pipeline must resolve the same address independently per year."""
+    from urllib.parse import urlencode
+
+    from freezegun import freeze_time
+    from waste_collection_schedule.service.EkmMittelsachsen import EVENT_YEAR_FIELD
+    from waste_collection_schedule.source.ekm_mittelsachsen_de import Source
+
+    requested = []
+    next_available = True
+
+    def send(_request, url, _verify, *, params, **_kwargs):
+        if "tx_ekmabfallkalender_cities[year]" in params:
+            year = int(params["tx_ekmabfallkalender_cities[year]"])
+            payload = [
+                {
+                    "name": "Flöha OT Falkenau",
+                    "id": year,
+                    "district_id": 6871,
+                    "has_streets": False,
+                },
+                {
+                    "name": "Hainichen OT Falkenau",
+                    "id": year + 100,
+                    "district_id": 7327,
+                    "has_streets": False,
+                },
+            ]
+        else:
+            year = int(params[EVENT_YEAR_FIELD])
+            requested.append((year, params["tx_ekmabfallkalender_events[city_id]"]))
+            assert params["tx_ekmabfallkalender_events[district_id]"] == "6871"
+            payload = {"events": [{"key": "r", "dates": [{"date": f"08.01.{year}"}]}]}
+            if year == 2027 and not next_available:
+                payload = {"events": []}
+        response = MagicMock(url=f"{url}?{urlencode(params)}")
+        response.json.return_value = payload
+        return response
+
+    with (
+        freeze_time("2026-12-20"),
+        patch("waste_collection_schedule.retrievers.tls.send", side_effect=send),
+    ):
+        source = Source(city="Flöha OT Falkenau")
+        assert [(c.date, c.waste_type.id) for c in source.fetch()] == [
+            (date(2026, 1, 8), "general_waste"),
+            (date(2027, 1, 8), "general_waste"),
+        ]
+        assert requested == [(2026, "2026"), (2027, "2027")]
+        next_available = False
+        assert [c.date for c in source.fetch()] == [date(2026, 1, 8)]
+
+
+def test_ekm_falkenau_waste_filter_preserves_next_dates():
+    import cassette
+    from fixtures_support import fixture_path
+    from waste_collection_schedule.source.ekm_mittelsachsen_de import Source
+    from waste_collection_schedule.source_shell import Customize, filter_function
+
+    path = fixture_path("ekm_mittelsachsen_de", "Flöha OT Falkenau")
+    with cassette.replaying(path):
+        rows = Source(city="Flöha OT Falkenau").fetch()
+    visible = [
+        row
+        for row in rows
+        if filter_function(row, {"organic": Customize("organic", show=False)})
+    ]
+    assert len(rows) == 183
+    assert len(visible) == 130
+    upcoming = [row for row in visible if row.date >= date(2026, 12, 20)]
+    assert [(row.date, row.waste_type.id) for row in upcoming[:3]] == [
+        (date(2026, 12, 23), "recyclables"),
+        (date(2026, 12, 24), "general_waste"),
+        (date(2026, 12, 30), "paper"),
+    ]
+
+
 def test_avfallsapp_temab_config_flow_searches_addresses_after_device_registration() -> (
     None
 ):

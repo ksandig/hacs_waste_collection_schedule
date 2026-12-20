@@ -1018,6 +1018,15 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
                     for wt in getattr(source_cls, "WASTE_TYPES", ())
                 }
             )
+            self._selectable_waste_types = {}
+            if getattr(source_cls, "SELECT_WASTE_TYPES", False):
+                # Present the provider's declared order, followed by any
+                # additional categories discovered during this fetch.
+                self._selectable_waste_types = {
+                    wt.id: customize_labels[wt.id]
+                    for wt in getattr(source_cls, "WASTE_TYPES", ())
+                }
+                self._selectable_waste_types.update(customize_labels)
             self._customize_targets = [
                 {"value": key, "label": f"{label} ({key})"}
                 for key, label in customize_labels.items()
@@ -1421,16 +1430,42 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
     async def async_step_flow_type(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        schema = vol.Schema(
-            {
-                vol.Optional("show_customize_config", default=cast(Any, False)): bool,
-                vol.Optional(
-                    "default_sensors", default=cast(Any, list(DEFAULT_SENSOR_KINDS))
-                ): default_sensors_selector(),
-            }
-        )
+        fields: dict[Any, Any] = {
+            vol.Optional("show_customize_config", default=cast(Any, False)): bool,
+            vol.Optional(
+                "default_sensors", default=cast(Any, list(DEFAULT_SENSOR_KINDS))
+            ): default_sensors_selector(),
+        }
+        selectable = getattr(self, "_selectable_waste_types", {})
+        if selectable:
+            fields[vol.Required("enabled_types", default=list(selectable))] = (
+                SelectSelector(
+                    SelectSelectorConfig(
+                        options=[
+                            SelectOptionDict(value=key, label=label)
+                            for key, label in selectable.items()
+                        ],
+                        mode=SelectSelectorMode.LIST,
+                        multiple=True,
+                    )
+                )
+            )
+        schema = vol.Schema(fields)
 
         if user_input is not None:
+            if selectable:
+                enabled = set(user_input.get("enabled_types", selectable))
+                if not enabled or not enabled <= selectable.keys():
+                    return self.async_show_form(
+                        step_id="flow_type",
+                        data_schema=self.add_suggested_values_to_schema(
+                            schema, user_input
+                        ),
+                        errors={"enabled_types": "invalid_waste_selection"},
+                    )
+                customizations = self._options.setdefault(CONF_CUSTOMIZE, {})
+                for key in selectable:
+                    customizations.setdefault(key, {})[CONF_SHOW] = key in enabled
             self._show_customize_config = user_input.get("show_customize_config", False)
             self._default_sensor_kinds = user_input.get(
                 "default_sensors", list(DEFAULT_SENSOR_KINDS)
@@ -1499,7 +1534,11 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
                 self._customize_index += 1
                 return await self.async_step_customize()
 
-        schema = vol.Schema(get_customize_schema())
+        schema = vol.Schema(
+            get_customize_schema(
+                self._options[CONF_CUSTOMIZE].get(types[self._customize_index])
+            )
+        )
         if errors:
             schema = self.add_suggested_values_to_schema(schema, user_input)
         return self.async_show_form(
@@ -1526,6 +1565,7 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
         labels = {
             key: category_customizations.get(key, {}).get("alias") or label
             for key, label in labels.items()
+            if category_customizations.get(key, {}).get(CONF_SHOW, True)
         }
         self._options[CONF_SENSORS] = build_default_sensors(kinds, labels)
         self._options["auto_add_types"] = KIND_LEGACY in kinds
