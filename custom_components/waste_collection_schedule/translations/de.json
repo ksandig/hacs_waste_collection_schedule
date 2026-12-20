@@ -23,6 +23,28 @@
           "name": "Quelle"
         }
       },
+      "flow_type_modes": {
+        "title": "Konfigurations-detailgrad auswählen",
+        "description": "Standard setzt Typ-Anpassungen zurück; Deaktivieren behält sie. Individuell öffnet die gespeicherten Einstellungen.",
+        "data": {
+          "default_sensors": "Standard-Sensoren",
+          "general_waste": "Restmüll",
+          "recyclables": "Wertstoffe",
+          "organic": "Biomüll",
+          "paper": "Altpapier",
+          "glass": "Glas",
+          "food_waste": "Lebensmittelabfall",
+          "garden_waste": "Grünschnitt",
+          "bulky_waste": "Sperrmüll",
+          "hazardous": "Problemstoff",
+          "electronics": "Elektroschrott",
+          "textiles": "Altkleider",
+          "metal": "Metall",
+          "plastic": "Plastik",
+          "cartons": "Lebensmittel- und Getränkekartons",
+          "other": "Sonstiges"
+        }
+      },
       "flow_type": {
         "title": "Konfigurations-detailgrad auswählen",
         "description": "Wähle den Detailgrad der Konfiguration aus. Leer lassen, für einen Einfachen Kalender ohne Anpassungen und Sensoren.",
@@ -37041,6 +37063,27 @@
           "color": "Farbe (#RRGGBB; leer = Standard)"
         }
       },
+      "waste_types_modes": {
+        "title": "Abfallarten",
+        "description": "Standard setzt Typ-Anpassungen zurück; Deaktivieren behält sie. Individuell öffnet die gespeicherten Einstellungen.",
+        "data": {
+          "general_waste": "Restmüll",
+          "recyclables": "Wertstoffe",
+          "organic": "Biomüll",
+          "paper": "Altpapier",
+          "glass": "Glas",
+          "food_waste": "Lebensmittelabfall",
+          "garden_waste": "Grünschnitt",
+          "bulky_waste": "Sperrmüll",
+          "hazardous": "Problemstoff",
+          "electronics": "Elektroschrott",
+          "textiles": "Altkleider",
+          "metal": "Metall",
+          "plastic": "Plastik",
+          "cartons": "Lebensmittel- und Getränkekartons",
+          "other": "Sonstiges"
+        }
+      },
       "waste_types": {
         "title": "Abfallarten",
         "data": {
@@ -37064,6 +37107,13 @@
     }
   },
   "selector": {
+    "waste_type_mode": {
+      "options": {
+        "disabled": "Deaktiviert",
+        "standard": "Aktiv – Standard",
+        "individual": "Aktiv – individuell"
+      }
+    },
     "details_format": {
       "options": {
         "types_in_days": "Arten und Countdown",

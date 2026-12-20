@@ -14,7 +14,7 @@ from homeassistant.helpers.selector import (
 )
 
 from . import const
-from .config_flow import get_customize_schema
+from .config_flow import get_customize_schema, waste_type_mode_fields
 from .const import DOMAIN
 from .default_sensors import catalogue
 from .sensor_model import (
@@ -29,6 +29,7 @@ from .waste_collection_schedule.source_shell import (
     default_ignore_duplicates,
     source_supports_show_original_label,
 )
+from .waste_collection_schedule.waste_type_modes import apply_waste_type_modes
 
 
 def choices(values, *, multiple=False, custom_value=False):
@@ -527,47 +528,59 @@ class SensorOptionsFlow(OptionsFlow):
 
     async def async_step_waste_types(self, user_input=None):
         selectable = await self._declared_waste_types()
-        labels = {**selectable, **self.type_labels}
-        labels.update({label: label for label in self.raw_labels})
         current = self._entry.options.get("customize", {})
+        if selectable:
+            schema = vol.Schema(waste_type_mode_fields(selectable, current))
+            if user_input is None:
+                return self.async_show_form(
+                    step_id="waste_types_modes", data_schema=schema
+                )
+            try:
+                draft, edits = apply_waste_type_modes(selectable, current, user_input)
+            except ValueError:
+                return self.async_show_form(
+                    step_id="waste_types_modes",
+                    data_schema=self.add_suggested_values_to_schema(schema, user_input),
+                    errors={"base": "invalid_waste_selection"},
+                )
+            self._options = deepcopy(dict(self._entry.options))
+            self._options["customize"] = draft
+            self._customize_base = deepcopy(current)
+            self._customize_select = edits
+            self._customize_select_idx = 0
+            self._visibility_keys = set(selectable)
+            self._visibility_changes = [
+                key for key in selectable if draft.get(key) != current.get(key)
+            ]
+            self._mode_labels = selectable
+            return await self.async_step_customize()
+        labels = {**self.type_labels}
+        labels.update({label: label for label in self.raw_labels})
         for key in current:
             labels.setdefault(key, key)
-        errors = {}
-        enabled = [key for key in selectable if current.get(key, {}).get("show", True)]
         if user_input is not None:
-            enabled = user_input.get("enabled_types", enabled)
-            if selectable and (not enabled or not set(enabled) <= selectable.keys()):
-                errors["enabled_types"] = "invalid_waste_selection"
-            else:
-                self._options = deepcopy(dict(self._entry.options))
-                self._customize_base = deepcopy(current)
-                self._customize_select = list(
-                    dict.fromkeys(user_input.get("types", []))
-                )
-                self._customize_select_idx = 0
-                self._visibility_keys = set(selectable)
-                self._visibility_changes = []
-                for key in selectable:
-                    before = current.get(key, {}).get("show", True)
-                    if before != (key in enabled):
-                        self._visibility_changes.append(key)
-                        self._options.setdefault("customize", {}).setdefault(key, {})[
-                            "show"
-                        ] = key in enabled
-                return await self.async_step_customize()
-        fields = {}
-        if selectable:
-            fields[vol.Required("enabled_types", default=enabled)] = choices(
-                [{"value": k, "label": v} for k, v in selectable.items()], multiple=True
-            )
-        fields[vol.Optional("types")] = choices(
-            [{"value": k, "label": v} for k, v in labels.items()],
-            multiple=True,
-            custom_value=True,
-        )
+            self._options = deepcopy(dict(self._entry.options))
+            self._customize_base = deepcopy(current)
+            self._customize_select = list(dict.fromkeys(user_input.get("types", [])))
+            self._customize_select_idx = 0
+            self._visibility_keys = set()
+            self._visibility_changes = []
+            return await self.async_step_customize()
         return self.async_show_form(
-            step_id="waste_types", data_schema=vol.Schema(fields), errors=errors
+            step_id="waste_types",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional("types"): choices(
+                        [{"value": k, "label": v} for k, v in labels.items()],
+                        multiple=True,
+                        custom_value=True,
+                    ),
+                }
+            ),
         )
+
+    async def async_step_waste_types_modes(self, user_input=None):
+        return await self.async_step_waste_types(user_input)
 
     async def async_step_customize(self, user_input=None):
         from .waste_collection_schedule.colors import validate_color
@@ -601,12 +614,30 @@ class SensorOptionsFlow(OptionsFlow):
             except ValueError:
                 errors["base"] = "invalid_sensor"
             else:
+                if (
+                    key in getattr(self, "_visibility_keys", set())
+                    and not user_input.get("delete")
+                    and values.get("dedicated_calendar_title")
+                    and not values.get(
+                        "use_dedicated_calendar",
+                        current.get("use_dedicated_calendar", True),
+                    )
+                ):
+                    errors["dedicated_calendar_title"] = (
+                        "dedicated_calendar_title_without_use_dedicated_calendar"
+                    )
+            if not errors:
                 customizations = self._options.setdefault("customize", {})
                 if key in getattr(self, "_visibility_keys", set()):
-                    # Visibility belongs to the checkbox screen, even on reset.
+                    # Visibility belongs to the mode screen, even on reset.
                     values.pop("show", None)
                     if user_input.get("delete"):
-                        values = {}
+                        values = {"use_dedicated_calendar": True}
+                    else:
+                        values.setdefault(
+                            "use_dedicated_calendar",
+                            current.get("use_dedicated_calendar", True),
+                        )
                     if "show" in current:
                         values["show"] = current["show"]
                     customizations[key] = values
@@ -625,7 +656,7 @@ class SensorOptionsFlow(OptionsFlow):
             data_schema=vol.Schema(schema),
             errors=errors,
             description_placeholders={
-                "type": key,
+                "type": getattr(self, "_mode_labels", {}).get(key, key),
                 "index": str(self._customize_select_idx + 1),
                 "total": str(len(self._customize_select)),
             },

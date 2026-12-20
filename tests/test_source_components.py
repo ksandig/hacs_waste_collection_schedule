@@ -101,6 +101,56 @@ def test_ekm_falkenau_waste_filter_preserves_next_dates():
     ]
 
 
+def test_ekm_mode_defaults_and_disabled_configuration_roundtrip():
+    from waste_collection_schedule.source.ekm_mittelsachsen_de import Source
+    from waste_collection_schedule.source_shell import Customize, SourceShell
+    from waste_collection_schedule.waste_type_modes import (
+        apply_waste_type_modes,
+        waste_type_mode,
+    )
+
+    source = Source(city="Flöha OT Falkenau")
+    types = {wt.id: wt for wt in Source.WASTE_TYPES}
+    original = {
+        "organic": {
+            "alias": "Bio",
+            "show": False,
+            "color": "#654321",
+            "use_dedicated_calendar": False,
+        },
+        "r*": {"alias": "old"},
+    }
+    assert waste_type_mode(original["organic"]) == "disabled"
+    draft, edits = apply_waste_type_modes(types, original, {"organic": "individual"})
+    assert edits == ["organic"]
+    assert draft["organic"] == {**original["organic"], "show": True}
+    assert original["organic"]["show"] is False
+    disabled, edits = apply_waste_type_modes(types, draft, {"organic": "disabled"})
+    assert disabled["organic"] == original["organic"]
+    assert not edits
+    standard, edits = apply_waste_type_modes(types, disabled, {"organic": "standard"})
+    assert standard["organic"] == {"show": True, "use_dedicated_calendar": True}
+    assert standard["r*"] == original["r*"]
+    assert not edits
+    shell = SourceShell(
+        source=source,
+        customize={key: Customize(key, **rule) for key, rule in standard.items()},
+        title="EKM",
+        description="",
+        url=None,
+        calendar_title=None,
+        unique_id="ekm",
+        day_offset=0,
+    )
+    assert shell.get_dedicated_calendar_types() == set(types)
+    assert shell.get_initial_calendar_color("organic") == "#795548"
+    assert shell.get_initial_calendar_color("paper") == "#2196F3"
+    assert shell.get_initial_calendar_color("recyclables") == "#FBC02D"
+    assert shell.get_initial_calendar_color("general_waste") == "#757575"
+    with pytest.raises(ValueError):
+        apply_waste_type_modes(types, {}, dict.fromkeys(types, "disabled"))
+
+
 def test_ekm_technical_labels_are_not_offered_but_remain_filterable():
     from waste_collection_schedule.source.ekm_mittelsachsen_de import Source
     from waste_collection_schedule.source_shell import (

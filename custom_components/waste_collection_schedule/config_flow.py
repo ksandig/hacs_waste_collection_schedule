@@ -70,6 +70,11 @@ from .default_sensors import (
     default_sensors_selector,
 )
 from .waste_collection_schedule.colors import validate_color
+from .waste_collection_schedule.waste_type_modes import (
+    MODES,
+    apply_waste_type_modes,
+    waste_type_mode,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -379,6 +384,22 @@ def _get_waste_types_for_customize(source_cls, language: str | None) -> list[str
     if not waste_types:
         return []
     return [display_name(wt, language) for wt in waste_types]
+
+
+def waste_type_mode_fields(selectable, current):
+    """One native dropdown per category; values and labels are translatable."""
+    return {
+        vol.Required(
+            key, default=waste_type_mode(current.get(key, {}))
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=list(MODES),
+                mode=SelectSelectorMode.DROPDOWN,
+                translation_key="waste_type_mode",
+            )
+        )
+        for key in selectable
+    }
 
 
 def get_customize_schema(defaults: dict[str, Any] | None = None):
@@ -1430,50 +1451,51 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
     async def async_step_flow_type(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        fields: dict[Any, Any] = {
-            vol.Optional("show_customize_config", default=cast(Any, False)): bool,
+        selectable = getattr(self, "_selectable_waste_types", {})
+        fields: dict[Any, Any] = {}
+        current = self._options.get(CONF_CUSTOMIZE, {})
+        if not selectable:
+            fields[vol.Optional("show_customize_config", default=cast(Any, False))] = (
+                bool
+            )
+        fields[
             vol.Optional(
                 "default_sensors", default=cast(Any, list(DEFAULT_SENSOR_KINDS))
-            ): default_sensors_selector(),
-        }
-        selectable = getattr(self, "_selectable_waste_types", {})
-        if selectable:
-            fields[vol.Required("enabled_types", default=list(selectable))] = (
-                SelectSelector(
-                    SelectSelectorConfig(
-                        options=[
-                            SelectOptionDict(value=key, label=label)
-                            for key, label in selectable.items()
-                        ],
-                        mode=SelectSelectorMode.LIST,
-                        multiple=True,
-                    )
-                )
             )
+        ] = default_sensors_selector()
+        if selectable:
+            fields.update(waste_type_mode_fields(selectable, current))
         schema = vol.Schema(fields)
-
+        step_id = "flow_type_modes" if selectable else "flow_type"
         if user_input is not None:
-            if selectable:
-                enabled = set(user_input.get("enabled_types", selectable))
-                if not enabled or not enabled <= selectable.keys():
-                    return self.async_show_form(
-                        step_id="flow_type",
-                        data_schema=self.add_suggested_values_to_schema(
-                            schema, user_input
-                        ),
-                        errors={"enabled_types": "invalid_waste_selection"},
-                    )
-                customizations = self._options.setdefault(CONF_CUSTOMIZE, {})
-                for key in selectable:
-                    customizations.setdefault(key, {})[CONF_SHOW] = key in enabled
-            self._show_customize_config = user_input.get("show_customize_config", False)
             self._default_sensor_kinds = user_input.get(
                 "default_sensors", list(DEFAULT_SENSOR_KINDS)
             )
+            if selectable:
+                try:
+                    draft, edits = apply_waste_type_modes(
+                        selectable, current, user_input
+                    )
+                except ValueError:
+                    return self.async_show_form(
+                        step_id=step_id,
+                        data_schema=self.add_suggested_values_to_schema(
+                            schema, user_input
+                        ),
+                        errors={"base": "invalid_waste_selection"},
+                    )
+                self._options[CONF_CUSTOMIZE] = draft
+                self._customize_types = edits
+                self._customize_index = 0
+                return await self.async_step_customize()
+            self._show_customize_config = user_input.get("show_customize_config", False)
             if self._show_customize_config:
                 return await self.async_step_customize_select()
             return await self.finish()
-        return self.async_show_form(step_id="flow_type", data_schema=schema)
+        return self.async_show_form(step_id=step_id, data_schema=schema)
+
+    async def async_step_flow_type_modes(self, user_input=None) -> ConfigFlowResult:
+        return await self.async_step_flow_type(user_input)
 
     async def async_step_customize_select(
         self, user_input: dict[str, Any] | None = None
@@ -1530,22 +1552,28 @@ class WasteCollectionConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call
                     "dedicated_calendar_title_without_use_dedicated_calendar"
                 )
             if not errors:
+                if getattr(self, "_selectable_waste_types", {}):
+                    user_input[CONF_SHOW] = True
+                    user_input.setdefault(CONF_USE_DEDICATED_CALENDAR, True)
                 self._options[CONF_CUSTOMIZE][types[self._customize_index]] = user_input
                 self._customize_index += 1
                 return await self.async_step_customize()
 
-        schema = vol.Schema(
-            get_customize_schema(
-                self._options[CONF_CUSTOMIZE].get(types[self._customize_index])
-            )
+        fields = get_customize_schema(
+            self._options[CONF_CUSTOMIZE].get(types[self._customize_index])
         )
+        if getattr(self, "_selectable_waste_types", {}):
+            fields.pop(vol.Optional(CONF_SHOW), None)
+        schema = vol.Schema(fields)
         if errors:
             schema = self.add_suggested_values_to_schema(schema, user_input)
         return self.async_show_form(
             step_id="customize",
             data_schema=schema,
             description_placeholders={
-                "type": types[self._customize_index],
+                "type": getattr(self, "_selectable_waste_types", {}).get(
+                    types[self._customize_index], types[self._customize_index]
+                ),
                 "index": str(self._customize_index + 1),
                 "total": str(len(types)),
             },

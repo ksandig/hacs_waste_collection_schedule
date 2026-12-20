@@ -23,6 +23,28 @@
           "name": "Kilde"
         }
       },
+      "flow_type_modes": {
+        "title": "Konfigurations Detaljer",
+        "description": "Standard nulstiller tilpasninger; deaktivering bevarer dem. Tilpasset åbner de gemte indstillinger.",
+        "data": {
+          "default_sensors": "Standard sensorer",
+          "general_waste": "Restaffald",
+          "recyclables": "Genanvendeligt affald",
+          "organic": "Organisk affald",
+          "paper": "Pap og papir",
+          "glass": "Glas",
+          "food_waste": "Madaffald",
+          "garden_waste": "Haveaffald",
+          "bulky_waste": "Storskrald",
+          "hazardous": "Farligt affald",
+          "electronics": "Elektronikaffald",
+          "textiles": "Tekstiler",
+          "metal": "Metal",
+          "plastic": "Plastik",
+          "cartons": "Mad- og drikkekartoner",
+          "other": "Andet"
+        }
+      },
       "flow_type": {
         "title": "Konfigurations Detaljer",
         "description": "Vælg hvordan du vil konfigurere denne integration. Lad den være tom hvis du bare vil konfigurere en standard kalender.",
@@ -37042,6 +37064,27 @@
           "color": "Farve (#RRGGBB; tom = standard)"
         }
       },
+      "waste_types_modes": {
+        "title": "Affaldstyper",
+        "description": "Standard nulstiller tilpasninger; deaktivering bevarer dem. Tilpasset åbner de gemte indstillinger.",
+        "data": {
+          "general_waste": "Restaffald",
+          "recyclables": "Genanvendeligt affald",
+          "organic": "Organisk affald",
+          "paper": "Pap og papir",
+          "glass": "Glas",
+          "food_waste": "Madaffald",
+          "garden_waste": "Haveaffald",
+          "bulky_waste": "Storskrald",
+          "hazardous": "Farligt affald",
+          "electronics": "Elektronikaffald",
+          "textiles": "Tekstiler",
+          "metal": "Metal",
+          "plastic": "Plastik",
+          "cartons": "Mad- og drikkekartoner",
+          "other": "Andet"
+        }
+      },
       "waste_types": {
         "title": "Affaldstyper",
         "data": {
@@ -37065,6 +37108,13 @@
     }
   },
   "selector": {
+    "waste_type_mode": {
+      "options": {
+        "disabled": "Deaktiveret",
+        "standard": "Aktiv – standard",
+        "individual": "Aktiv – tilpasset"
+      }
+    },
     "details_format": {
       "options": {
         "types_in_days": "Typer og nedtælling",

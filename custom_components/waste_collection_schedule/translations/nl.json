@@ -23,6 +23,28 @@
           "name": "Bron"
         }
       },
+      "flow_type_modes": {
+        "title": "Configuratieopties kiezen",
+        "description": "Standaard herstelt de type-instellingen; uitschakelen bewaart ze. Aangepast opent de opgeslagen instellingen.",
+        "data": {
+          "default_sensors": "Standaardsensoren",
+          "general_waste": "Restafval",
+          "recyclables": "Recycling",
+          "organic": "GFT-afval",
+          "paper": "Papier en karton",
+          "glass": "Glas",
+          "food_waste": "Etensresten",
+          "garden_waste": "Tuinafval",
+          "bulky_waste": "Grofvuil",
+          "hazardous": "Klein chemisch afval",
+          "electronics": "Elektronisch afval",
+          "textiles": "Textiel",
+          "metal": "Metaal",
+          "plastic": "Plastic",
+          "cartons": "Drank- en voedselkartons",
+          "other": "Overig"
+        }
+      },
       "flow_type": {
         "title": "Configuratieopties kiezen",
         "description": "Kies hoe gedetailleerd je deze integratie wilt configureren. Laat leeg als je alleen een basiskalender wilt.",
@@ -37042,6 +37064,27 @@
           "color": "Kleur (#RRGGBB; leeg = standaard)"
         }
       },
+      "waste_types_modes": {
+        "title": "Afvaltypen",
+        "description": "Standaard herstelt de type-instellingen; uitschakelen bewaart ze. Aangepast opent de opgeslagen instellingen.",
+        "data": {
+          "general_waste": "Restafval",
+          "recyclables": "Recycling",
+          "organic": "GFT-afval",
+          "paper": "Papier en karton",
+          "glass": "Glas",
+          "food_waste": "Etensresten",
+          "garden_waste": "Tuinafval",
+          "bulky_waste": "Grofvuil",
+          "hazardous": "Klein chemisch afval",
+          "electronics": "Elektronisch afval",
+          "textiles": "Textiel",
+          "metal": "Metaal",
+          "plastic": "Plastic",
+          "cartons": "Drank- en voedselkartons",
+          "other": "Overig"
+        }
+      },
       "waste_types": {
         "title": "Afvaltypen",
         "data": {
@@ -37065,6 +37108,13 @@
     }
   },
   "selector": {
+    "waste_type_mode": {
+      "options": {
+        "disabled": "Uitgeschakeld",
+        "standard": "Actief – standaard",
+        "individual": "Actief – aangepast"
+      }
+    },
     "details_format": {
       "options": {
         "types_in_days": "Typen en aftelling",

@@ -1280,29 +1280,50 @@ def test_flow_type_choice_decides_which_default_sets_are_created() -> None:
     assert names({}) == ["Paper", *NEW_SENSOR_NAMES]  # untouched = both
 
 
-def test_opt_in_waste_type_checklist_and_filter() -> None:
+def test_opt_in_waste_type_modes_and_filter() -> None:
     labels = {"paper": "Paper", "organic": "Organic", "general_waste": "Rest"}
     schema = _flow_type_schema_and_choice(None, labels)["schema"]
-    marker, selector = _marker_and_validator(schema, "enabled_types")
-    assert marker.default() == list(labels)
-    assert selector.config["multiple"] is True
-    assert selector.config["mode"] == "list"
-
+    for key in labels:
+        marker, selector = _marker_and_validator(schema, key)
+        assert marker.default() == "standard"
+        assert selector.config["translation_key"] == "waste_type_mode"
+        assert selector.config["mode"] == "dropdown"
+    with pytest.raises(KeyError):
+        _marker_and_validator(schema, "show_customize_config")
     result = _flow_type_schema_and_choice(
-        {"enabled_types": ["paper", "general_waste"], "default_sensors": [KIND_LEGACY]},
+        {
+            "paper": "standard",
+            "organic": "disabled",
+            "general_waste": "standard",
+            "default_sensors": [KIND_LEGACY],
+        },
         labels,
     )["options"]
     assert result["customize"]["organic"]["show"] is False
-    assert result["customize"]["paper"]["show"] is True
+    assert result["customize"]["paper"] == {
+        "show": True,
+        "use_dedicated_calendar": True,
+    }
     assert [s["types"] for s in result[CONF_SENSORS]] == [["paper"], ["general_waste"]]
 
 
-@pytest.mark.parametrize("enabled", [[], ["nonexistent"]])
-def test_opt_in_waste_types_reject_invalid_selection(enabled: list[str]) -> None:
+@pytest.mark.parametrize("mode", ["disabled", "nonexistent"])
+def test_opt_in_waste_types_reject_invalid_selection(mode: str) -> None:
+    result = _flow_type_schema_and_choice({"paper": mode}, {"paper": "Paper"})
+    assert result["errors"] == {"base": "invalid_waste_selection"}
+    assert "options" not in result
+
+
+def test_opt_in_individual_mode_opens_only_selected_custom_form():
     result = _flow_type_schema_and_choice(
-        {"enabled_types": enabled}, {"paper": "Paper"}
+        {"paper": "individual", "organic": "standard"},
+        {"paper": "Paper", "organic": "Organic"},
     )
-    assert result["errors"] == {"enabled_types": "invalid_waste_selection"}
+    schema = result["schema"]
+    with pytest.raises(KeyError):
+        _marker_and_validator(schema, "show")
+    marker, _ = _marker_and_validator(schema, "use_dedicated_calendar")
+    assert marker.default() is True
     assert "options" not in result
 
 

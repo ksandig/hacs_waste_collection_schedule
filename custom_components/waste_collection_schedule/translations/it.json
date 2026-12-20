@@ -23,6 +23,28 @@
           "name": "Sorgente"
         }
       },
+      "flow_type_modes": {
+        "title": "Seleziona i Dettagli della Configurazione",
+        "description": "Standard ripristina le personalizzazioni; disattivare le conserva. Personalizzato apre le impostazioni salvate.",
+        "data": {
+          "default_sensors": "Sensori predefiniti",
+          "general_waste": "Rifiuto indifferenziato",
+          "recyclables": "Differenziata",
+          "organic": "Organico",
+          "paper": "Carta e cartone",
+          "glass": "Vetro",
+          "food_waste": "Rifiuto alimentare",
+          "garden_waste": "Rifiuto verde",
+          "bulky_waste": "Ingombranti",
+          "hazardous": "Rifiuti pericolosi",
+          "electronics": "Rifiuti elettronici",
+          "textiles": "Abiti usati",
+          "metal": "Metallo",
+          "plastic": "Plastica",
+          "cartons": "Cartoni per alimenti e bevande",
+          "other": "Altro"
+        }
+      },
       "flow_type": {
         "title": "Seleziona i Dettagli della Configurazione",
         "description": "Seleziona quanto dettagliata vuoi che sia la configurazione di questa integrazione. Lascia vuoto se desideri configurare solo un semplice calendario.",
@@ -37041,6 +37063,27 @@
           "color": "Colore (#RRGGBB; vuoto = predefinito)"
         }
       },
+      "waste_types_modes": {
+        "title": "Tipi di rifiuti",
+        "description": "Standard ripristina le personalizzazioni; disattivare le conserva. Personalizzato apre le impostazioni salvate.",
+        "data": {
+          "general_waste": "Rifiuto indifferenziato",
+          "recyclables": "Differenziata",
+          "organic": "Organico",
+          "paper": "Carta e cartone",
+          "glass": "Vetro",
+          "food_waste": "Rifiuto alimentare",
+          "garden_waste": "Rifiuto verde",
+          "bulky_waste": "Ingombranti",
+          "hazardous": "Rifiuti pericolosi",
+          "electronics": "Rifiuti elettronici",
+          "textiles": "Abiti usati",
+          "metal": "Metallo",
+          "plastic": "Plastica",
+          "cartons": "Cartoni per alimenti e bevande",
+          "other": "Altro"
+        }
+      },
       "waste_types": {
         "title": "Tipi di rifiuti",
         "data": {
@@ -37064,6 +37107,13 @@
     }
   },
   "selector": {
+    "waste_type_mode": {
+      "options": {
+        "disabled": "Disattivato",
+        "standard": "Attivo – standard",
+        "individual": "Attivo – personalizzato"
+      }
+    },
     "details_format": {
       "options": {
         "types_in_days": "Tipi e conto alla rovescia",
