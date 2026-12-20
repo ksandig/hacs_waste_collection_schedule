@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Configuratieopties kiezen",
-        "description": "Standaard herstelt de type-instellingen; uitschakelen bewaart ze. Aangepast opent de opgeslagen instellingen.",
+        "description": "Standaard herstelt de type-instellingen en kalenderkleuren; uitschakelen bewaart ze. Aangepast opent de opgeslagen instellingen.",
         "data": {
           "default_sensors": "Standaardsensoren",
           "general_waste": "Restafval",
@@ -37066,7 +37066,7 @@
       },
       "waste_types_modes": {
         "title": "Afvaltypen",
-        "description": "Standaard herstelt de type-instellingen; uitschakelen bewaart ze. Aangepast opent de opgeslagen instellingen.",
+        "description": "Standaard herstelt de type-instellingen en kalenderkleuren; uitschakelen bewaart ze. Aangepast opent de opgeslagen instellingen.",
         "data": {
           "general_waste": "Restafval",
           "recyclables": "Recycling",

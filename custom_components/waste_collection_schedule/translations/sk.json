@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Vyberte podrobnosti konfigurácie",
-        "description": "Štandard obnoví predvolené nastavenia; vypnutie ich zachová. Individuálne otvorí uložené nastavenia.",
+        "description": "Štandard obnoví predvolené nastavenia a farby kalendárov; vypnutie ich zachová. Individuálne otvorí uložené nastavenia.",
         "data": {
           "default_sensors": "Predvolené senzory",
           "general_waste": "Zmesový komunálny odpad",
@@ -37057,7 +37057,7 @@
       },
       "waste_types_modes": {
         "title": "Druhy odpadu",
-        "description": "Štandard obnoví predvolené nastavenia; vypnutie ich zachová. Individuálne otvorí uložené nastavenia.",
+        "description": "Štandard obnoví predvolené nastavenia a farby kalendárov; vypnutie ich zachová. Individuálne otvorí uložené nastavenia.",
         "data": {
           "general_waste": "Zmesový komunálny odpad",
           "recyclables": "Recyklovateľný odpad",

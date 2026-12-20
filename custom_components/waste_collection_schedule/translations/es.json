@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Seleccionar detalles de configuración",
-        "description": "Estándar restablece los ajustes del tipo; desactivar los conserva. Personalizado abre los ajustes guardados.",
+        "description": "Estándar restablece los ajustes del tipo y los colores del calendario; desactivar los conserva. Personalizado abre los ajustes guardados.",
         "data": {
           "default_sensors": "Sensores predeterminados",
           "general_waste": "Fracción resto",
@@ -37057,7 +37057,7 @@
       },
       "waste_types_modes": {
         "title": "Tipos de residuo",
-        "description": "Estándar restablece los ajustes del tipo; desactivar los conserva. Personalizado abre los ajustes guardados.",
+        "description": "Estándar restablece los ajustes del tipo y los colores del calendario; desactivar los conserva. Personalizado abre los ajustes guardados.",
         "data": {
           "general_waste": "Fracción resto",
           "recyclables": "Residuos reciclables",

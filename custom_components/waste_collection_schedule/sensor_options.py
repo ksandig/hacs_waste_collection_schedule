@@ -29,7 +29,11 @@ from .waste_collection_schedule.source_shell import (
     default_ignore_duplicates,
     source_supports_show_original_label,
 )
-from .waste_collection_schedule.waste_type_modes import apply_waste_type_modes
+from .waste_collection_schedule.waste_type_modes import (
+    STANDARD,
+    apply_waste_type_modes,
+    waste_type_mode,
+)
 
 
 def choices(values, *, multiple=False, custom_value=False):
@@ -509,12 +513,16 @@ class SensorOptionsFlow(OptionsFlow):
         from .waste_collection_schedule.waste_types import display_name
 
         if self.manager:
-            types = self.manager.coordinator.shell.selectable_waste_types
+            shell = self.manager.coordinator.shell
+            types = shell.selectable_waste_types
+            self._calendar_palette = shell.calendar_colors
         else:
             module = await self.hass.async_add_executor_job(
                 import_module,
                 f"waste_collection_schedule.source.{self._entry.data['name']}",
             )
+            palette = getattr(module.Source, "CALENDAR_COLORS", {})
+            self._calendar_palette = dict(palette) if isinstance(palette, dict) else {}
             types = (
                 getattr(module.Source, "WASTE_TYPES", ())
                 if getattr(module.Source, "SELECT_WASTE_TYPES", False)
@@ -553,6 +561,14 @@ class SensorOptionsFlow(OptionsFlow):
                 key for key in selectable if draft.get(key) != current.get(key)
             ]
             self._mode_labels = selectable
+            # Confirming this dedicated options dialog explicitly applies standard
+            # calendar colors. Disabled types and ordinary reloads never do so.
+            self._calendar_color_requests = {
+                key
+                for key in selectable
+                if user_input.get(key, waste_type_mode(current.get(key, {})))
+                == STANDARD
+            }
             return await self.async_step_customize()
         labels = {**self.type_labels}
         labels.update({label: label for label in self.raw_labels})
@@ -565,6 +581,7 @@ class SensorOptionsFlow(OptionsFlow):
             self._customize_select_idx = 0
             self._visibility_keys = set()
             self._visibility_changes = []
+            self._calendar_color_requests = set()
             return await self.async_step_customize()
         return self.async_show_form(
             step_id="waste_types",
@@ -582,6 +599,39 @@ class SensorOptionsFlow(OptionsFlow):
     async def async_step_waste_types_modes(self, user_input=None):
         return await self.async_step_waste_types(user_input)
 
+    def _apply_calendar_color_requests(self, rules):
+        """Apply explicit edits only once the entire options flow is confirmed."""
+        from homeassistant.helpers import entity_registry as er
+
+        from .calendar import WasteCollectionCalendar, calc_unique_calendar_id
+
+        if not hasattr(WasteCollectionCalendar, "initial_color"):
+            return  # HA minimum versions have no native calendar color options.
+        palette = getattr(self, "_calendar_palette", {})
+        registry = er.async_get(self.hass)
+        for key in getattr(self, "_calendar_color_requests", set()):
+            rule = rules.get(key, {})
+            default = palette.get(key)
+            if (
+                not default
+                or not rule.get("show", True)
+                or not rule.get("use_dedicated_calendar", False)
+            ):
+                continue
+            unique_id = calc_unique_calendar_id(None, key, base_id=self._entry.entry_id)
+            entity_id = registry.async_get_entity_id("calendar", DOMAIN, unique_id)
+            if entity_id is None:
+                continue  # First registration uses the same initial color.
+            entity = registry.async_get(entity_id)
+            if entity is None or entity.config_entry_id != self._entry.entry_id:
+                continue
+            color = rule.get("color") or default
+            options = dict(entity.options.get("calendar", {}))
+            if options.get("color") != color:
+                registry.async_update_entity_options(
+                    entity_id, "calendar", {**options, "color": color}
+                )
+
     async def async_step_customize(self, user_input=None):
         from .waste_collection_schedule.colors import validate_color
 
@@ -598,9 +648,12 @@ class SensorOptionsFlow(OptionsFlow):
                     )
                 elif key in self._customize_select and key in self._customize_base:
                     current.pop(key, None)
-            return self.async_create_entry(
+            result = self.async_create_entry(
                 data={**self._entry.options, "customize": current}
             )
+            if getattr(self, "_calendar_color_requests", set()):
+                self._apply_calendar_color_requests(current)
+            return result
         key = self._customize_select[self._customize_select_idx]
         current = self._options.get("customize", {}).get(key, {})
         errors = {}
@@ -640,6 +693,14 @@ class SensorOptionsFlow(OptionsFlow):
                         )
                     if "show" in current:
                         values["show"] = current["show"]
+                    # Confirming a nonempty explicit color (even the same saved
+                    # value), clearing one, or resetting a type is a color edit.
+                    if (
+                        values.get("color")
+                        or current.get("color")
+                        or user_input.get("delete")
+                    ):
+                        self._calendar_color_requests.add(key)
                     customizations[key] = values
                 elif user_input.get("delete"):
                     customizations.pop(key, None)

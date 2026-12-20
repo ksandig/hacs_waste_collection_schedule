@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Odaberite pojedinosti konfiguracije",
-        "description": "Standardno poništava prilagodbe; onemogućavanje ih čuva. Prilagođeno otvara spremljene postavke.",
+        "description": "Standardno poništava prilagodbe i boje kalendara; onemogućavanje ih čuva. Prilagođeno otvara spremljene postavke.",
         "data": {
           "default_sensors": "Zadani senzori",
           "general_waste": "Miješani komunalni otpad",
@@ -37057,7 +37057,7 @@
       },
       "waste_types_modes": {
         "title": "Vrste otpada",
-        "description": "Standardno poništava prilagodbe; onemogućavanje ih čuva. Prilagođeno otvara spremljene postavke.",
+        "description": "Standardno poništava prilagodbe i boje kalendara; onemogućavanje ih čuva. Prilagođeno otvara spremljene postavke.",
         "data": {
           "general_waste": "Miješani komunalni otpad",
           "recyclables": "Ambalažni otpad",

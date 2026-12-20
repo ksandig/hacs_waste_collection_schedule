@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Select Configuration Details",
-        "description": "Privzeto ponastavi prilagoditve; onemogočanje jih ohrani. Po meri odpre shranjene nastavitve.",
+        "description": "Privzeto ponastavi prilagoditve in barve koledarjev; onemogočanje jih ohrani. Po meri odpre shranjene nastavitve.",
         "data": {
           "default_sensors": "Default sensors",
           "general_waste": "Mešani komunalni odpadki",
@@ -37064,7 +37064,7 @@
       },
       "waste_types_modes": {
         "title": "Vrste odpadkov",
-        "description": "Privzeto ponastavi prilagoditve; onemogočanje jih ohrani. Po meri odpre shranjene nastavitve.",
+        "description": "Privzeto ponastavi prilagoditve in barve koledarjev; onemogočanje jih ohrani. Po meri odpre shranjene nastavitve.",
         "data": {
           "general_waste": "Mešani komunalni odpadki",
           "recyclables": "Mešana embalaža",

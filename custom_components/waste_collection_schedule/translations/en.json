@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Select Configuration Details",
-        "description": "Standard resets type customizations; disabling keeps them. Individual opens the saved settings.",
+        "description": "Standard resets type customizations and calendar colors; disabling keeps them. Individual opens the saved settings.",
         "data": {
           "default_sensors": "Default sensors",
           "general_waste": "General Waste",
@@ -37143,7 +37143,7 @@
       },
       "waste_types_modes": {
         "title": "Waste types",
-        "description": "Standard resets type customizations; disabling keeps them. Individual opens the saved settings.",
+        "description": "Standard resets type customizations and calendar colors; disabling keeps them. Individual opens the saved settings.",
         "data": {
           "general_waste": "General Waste",
           "recyclables": "Recycling",

@@ -662,3 +662,85 @@ async def test_standard_mode_produces_four_dedicated_calendars_without_aggregate
         if hasattr(WasteCollectionCalendar, "initial_color"):
             assert saved.options["calendar"]["color"] == source.CALENDAR_COLORS[wt.id]
     assert len(ha.states.async_all("calendar")) == 4
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "running_entry",
+    [
+        {
+            "records": [],
+            "types": [PAPER, ORGANIC],
+            "source_attributes": {
+                "SELECT_WASTE_TYPES": True,
+                "WASTE_TYPES": [PAPER, ORGANIC],
+                "STANDALONE_DEDICATED_CALENDARS": True,
+                "CALENDAR_COLORS": {"paper": "#2196F3", "organic": "#795548"},
+            },
+            "options": {
+                "customize": {
+                    "paper": {"show": True, "use_dedicated_calendar": True},
+                    "organic": {"show": True, "use_dedicated_calendar": True},
+                }
+            },
+        }
+    ],
+    indirect=True,
+)
+async def test_explicit_calendar_color_changes_reset_only_on_confirmed_waste_modes(
+    running_entry, ha
+):
+    from custom_components.waste_collection_schedule.calendar import (
+        WasteCollectionCalendar,
+    )
+
+    if not hasattr(WasteCollectionCalendar, "initial_color"):
+        pytest.skip("HA version lacks native calendar color options")
+    entry, _ = running_entry
+    registry = er.async_get(ha)
+    paper = registry.async_get_entity_id(
+        "calendar", DOMAIN, f"{entry.entry_id}_paper_calendar"
+    )
+    organic = registry.async_get_entity_id(
+        "calendar", DOMAIN, f"{entry.entry_id}_organic_calendar"
+    )
+
+    def color(eid):
+        return registry.async_get(eid).options["calendar"]["color"]
+
+    registry.async_update_entity_options(paper, "calendar", {"color": "#ABCDEF"})
+    registry.async_update_entity_options(organic, "calendar", {"color": "#123456"})
+    flow = SensorOptionsFlow(entry)
+    flow.hass = ha
+    form = await flow.async_step_waste_types_modes(
+        {"paper": "individual", "organic": "standard"}
+    )
+    assert form["step_id"] == "customize"
+    # Opening the form or aborting before it is saved has no registry side effects.
+    assert color(paper) == "#ABCDEF"
+    assert color(organic) == "#123456"
+    saved = await flow.async_step_customize(
+        {"color": "#FF0000", "use_dedicated_calendar": True}
+    )
+    assert saved["data"]["customize"]["paper"]["color"] == "#FF0000"
+    assert color(paper) == "#FF0000"
+    assert color(organic) == "#795548"
+    original_id = registry.async_get(paper).id
+    # Simulate the options manager committing the completed flow.
+    ha.config_entries.async_update_entry(entry, options=saved["data"])
+    await ha.async_block_till_done()
+    assert registry.async_get(paper).id == original_id
+    assert color(paper) == "#FF0000"
+    registry.async_update_entity_options(paper, "calendar", {"color": "#FEDCBA"})
+    # Ordinary reload preserves the native user override.
+    assert await ha.config_entries.async_reload(entry.entry_id)
+    await ha.async_block_till_done()
+    assert color(paper) == "#FEDCBA"
+    flow = SensorOptionsFlow(entry)
+    flow.hass = ha
+    await flow.async_step_waste_types_modes(
+        {"paper": "standard", "organic": "disabled"}
+    )
+    assert color(paper) == "#2196F3"
+    assert color(organic) == "#795548"
+    assert registry.async_get(paper).id == original_id

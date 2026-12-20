@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Seleziona i Dettagli della Configurazione",
-        "description": "Standard ripristina le personalizzazioni; disattivare le conserva. Personalizzato apre le impostazioni salvate.",
+        "description": "Standard ripristina le personalizzazioni e i colori dei calendari; disattivare le conserva. Personalizzato apre le impostazioni salvate.",
         "data": {
           "default_sensors": "Sensori predefiniti",
           "general_waste": "Rifiuto indifferenziato",
@@ -37065,7 +37065,7 @@
       },
       "waste_types_modes": {
         "title": "Tipi di rifiuti",
-        "description": "Standard ripristina le personalizzazioni; disattivare le conserva. Personalizzato apre le impostazioni salvate.",
+        "description": "Standard ripristina le personalizzazioni e i colori dei calendari; disattivare le conserva. Personalizzato apre le impostazioni salvate.",
         "data": {
           "general_waste": "Rifiuto indifferenziato",
           "recyclables": "Differenziata",

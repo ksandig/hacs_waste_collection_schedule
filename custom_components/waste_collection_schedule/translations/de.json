@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Konfigurations-detailgrad auswählen",
-        "description": "Standard setzt Typ-Anpassungen zurück; Deaktivieren behält sie. Individuell öffnet die gespeicherten Einstellungen.",
+        "description": "Standard setzt Typ-Anpassungen und Kalenderfarben zurück; Deaktivieren behält sie. Individuell öffnet die gespeicherten Einstellungen.",
         "data": {
           "default_sensors": "Standard-Sensoren",
           "general_waste": "Restmüll",
@@ -37065,7 +37065,7 @@
       },
       "waste_types_modes": {
         "title": "Abfallarten",
-        "description": "Standard setzt Typ-Anpassungen zurück; Deaktivieren behält sie. Individuell öffnet die gespeicherten Einstellungen.",
+        "description": "Standard setzt Typ-Anpassungen und Kalenderfarben zurück; Deaktivieren behält sie. Individuell öffnet die gespeicherten Einstellungen.",
         "data": {
           "general_waste": "Restmüll",
           "recyclables": "Wertstoffe",

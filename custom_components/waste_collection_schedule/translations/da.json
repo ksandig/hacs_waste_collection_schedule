@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Konfigurations Detaljer",
-        "description": "Standard nulstiller tilpasninger; deaktivering bevarer dem. Tilpasset åbner de gemte indstillinger.",
+        "description": "Standard nulstiller tilpasninger og kalenderfarver; deaktivering bevarer dem. Tilpasset åbner de gemte indstillinger.",
         "data": {
           "default_sensors": "Standard sensorer",
           "general_waste": "Restaffald",
@@ -37066,7 +37066,7 @@
       },
       "waste_types_modes": {
         "title": "Affaldstyper",
-        "description": "Standard nulstiller tilpasninger; deaktivering bevarer dem. Tilpasset åbner de gemte indstillinger.",
+        "description": "Standard nulstiller tilpasninger og kalenderfarver; deaktivering bevarer dem. Tilpasset åbner de gemte indstillinger.",
         "data": {
           "general_waste": "Restaffald",
           "recyclables": "Genanvendeligt affald",

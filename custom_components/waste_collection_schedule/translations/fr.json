@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Sélectionner les Détails de la Configuration",
-        "description": "Le mode standard réinitialise les personnalisations; la désactivation les conserve. Le mode personnalisé ouvre les réglages enregistrés.",
+        "description": "Le mode standard réinitialise les personnalisations et les couleurs des calendriers; la désactivation les conserve. Le mode personnalisé ouvre les réglages enregistrés.",
         "data": {
           "default_sensors": "Capteurs par défaut",
           "general_waste": "Ordures ménagères",
@@ -37290,7 +37290,7 @@
       },
       "waste_types_modes": {
         "title": "Types de déchets",
-        "description": "Le mode standard réinitialise les personnalisations; la désactivation les conserve. Le mode personnalisé ouvre les réglages enregistrés.",
+        "description": "Le mode standard réinitialise les personnalisations et les couleurs des calendriers; la désactivation les conserve. Le mode personnalisé ouvre les réglages enregistrés.",
         "data": {
           "general_waste": "Ordures ménagères",
           "recyclables": "Recyclage",

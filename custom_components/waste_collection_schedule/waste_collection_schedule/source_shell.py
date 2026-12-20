@@ -477,10 +477,16 @@ class SourceShell:
         """Whether dedicated calendars should use their name without a device prefix."""
         return getattr(self._source, "STANDALONE_DEDICATED_CALENDARS", False) is True
 
+    @property
+    def calendar_colors(self) -> dict[str, str]:
+        """Source opt-in palette, independent of stored user customizations."""
+        colors = getattr(self._source, "CALENDAR_COLORS", {})
+        return dict(colors) if isinstance(colors, dict) else {}
+
     def get_initial_calendar_color(self, waste_type: str) -> str | None:
         """Opt-in source palette, overridden by an explicit type customization."""
-        colors = getattr(self._source, "CALENDAR_COLORS", {})
-        if not isinstance(colors, dict) or waste_type not in colors:
+        colors = self.calendar_colors
+        if waste_type not in colors:
             return None
         c = match_customize(self._customize, waste_type)
         return (c.color if c is not None else None) or colors[waste_type]

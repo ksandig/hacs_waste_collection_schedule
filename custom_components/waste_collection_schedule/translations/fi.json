@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Valitse määrityksen yksityiskohdat",
-        "description": "Oletus palauttaa lajikohtaiset asetukset; poistaminen käytöstä säilyttää ne. Mukautettu avaa tallennetut asetukset.",
+        "description": "Oletus palauttaa lajikohtaiset asetukset ja kalenterivärit; poistaminen käytöstä säilyttää ne. Mukautettu avaa tallennetut asetukset.",
         "data": {
           "default_sensors": "Oletusanturit",
           "general_waste": "Sekajäte",
@@ -37062,7 +37062,7 @@
       },
       "waste_types_modes": {
         "title": "Jätelajit",
-        "description": "Oletus palauttaa lajikohtaiset asetukset; poistaminen käytöstä säilyttää ne. Mukautettu avaa tallennetut asetukset.",
+        "description": "Oletus palauttaa lajikohtaiset asetukset ja kalenterivärit; poistaminen käytöstä säilyttää ne. Mukautettu avaa tallennetut asetukset.",
         "data": {
           "general_waste": "Sekajäte",
           "recyclables": "Kierrätettävä jäte",

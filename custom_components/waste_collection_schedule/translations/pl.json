@@ -25,7 +25,7 @@
       },
       "flow_type_modes": {
         "title": "Wybierz szczegóły konfiguracji",
-        "description": "Tryb standardowy resetuje dostosowania; wyłączenie je zachowuje. Tryb indywidualny otwiera zapisane ustawienia.",
+        "description": "Tryb standardowy resetuje dostosowania i kolory kalendarzy; wyłączenie je zachowuje. Tryb indywidualny otwiera zapisane ustawienia.",
         "data": {
           "default_sensors": "Domyślne sensory",
           "general_waste": "Zmieszane odpady komunalne",
@@ -37057,7 +37057,7 @@
       },
       "waste_types_modes": {
         "title": "Rodzaje odpadów",
-        "description": "Tryb standardowy resetuje dostosowania; wyłączenie je zachowuje. Tryb indywidualny otwiera zapisane ustawienia.",
+        "description": "Tryb standardowy resetuje dostosowania i kolory kalendarzy; wyłączenie je zachowuje. Tryb indywidualny otwiera zapisane ustawienia.",
         "data": {
           "general_waste": "Zmieszane odpady komunalne",
           "recyclables": "Odpady recyklingowe",

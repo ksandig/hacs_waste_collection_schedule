@@ -263,7 +263,7 @@ async def async_setup_platform(
 
 
 def calc_unique_calendar_id(
-    shell: SourceShell, type: str | None = None, base_id: str | None = None
+    shell: SourceShell | None, type: str | None = None, base_id: str | None = None
 ) -> str:
     """The one spelling of a calendar entity's unique_id.
 
@@ -271,5 +271,9 @@ def calc_unique_calendar_id(
     to the source-derived ``shell.unique_id``, which is what YAML setups use
     and what config entries used before version 3.
     """
-    base = shell.unique_id if base_id is None else base_id
+    if base_id is None:
+        if shell is None:
+            raise ValueError("A source shell or base id is required")
+        base_id = shell.unique_id
+    base = base_id
     return base + ("_" + type if type is not None else "") + "_calendar"
