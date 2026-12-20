@@ -28,11 +28,13 @@
         "description": "Kies hoe gedetailleerd je deze integratie wilt configureren. Laat leeg als je alleen een basiskalender wilt.",
         "data": {
           "show_customize_config": "Aanpassingen van ophaaltypes tonen",
-          "default_sensors": "Standaardsensoren"
+          "default_sensors": "Standaardsensoren",
+          "enabled_types": "Afvaltypen"
         },
         "data_description": {
           "show_customize_config": "Selecteer dit als je de ophaaltypes wilt aanpassen.",
-          "default_sensors": "Kies welke standaardsensoren worden aangemaakt. Ze kunnen worden gecombineerd met eigen sensoren."
+          "default_sensors": "Kies welke standaardsensoren worden aangemaakt. Ze kunnen worden gecombineerd met eigen sensoren.",
+          "enabled_types": "Selecteer de afvaltypen die in de kalenders en sensoren moeten worden opgenomen."
         }
       },
       "customize_select": {
@@ -36925,6 +36927,7 @@
       }
     },
     "error": {
+      "invalid_waste_selection": "Selecteer ten minste één geldig afvaltype.",
       "invalid_weekday": "Ongeldige dag van de week. Geef een geldige dag van de week op (MO, TU, WE, TH, FR, SA, SU).",
       "invalid_count": "Ongeldig aantal. Geef een geldig getal op.",
       "invalid_weekdays": "Ongeldig formaat voor dag van de week. Geef een dag op (MO, TU, WE, TH, FR, SA, SU) of een dictionary zoals MO: 1.",

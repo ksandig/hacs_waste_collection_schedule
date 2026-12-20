@@ -28,11 +28,13 @@
         "description": "Vælg hvordan du vil konfigurere denne integration. Lad den være tom hvis du bare vil konfigurere en standard kalender.",
         "data": {
           "show_customize_config": "Vis Afhentnings Tilpasnings Indstillinger",
-          "default_sensors": "Standard sensorer"
+          "default_sensors": "Standard sensorer",
+          "enabled_types": "Affaldstyper"
         },
         "data_description": {
           "show_customize_config": "Vælg dette hvis du vil tilpasse dine afhentnings typer.",
-          "default_sensors": "Vælg hvilke standard sensorer du vil oprette. De kan kombineres med dine egne sensorer."
+          "default_sensors": "Vælg hvilke standard sensorer du vil oprette. De kan kombineres med dine egne sensorer.",
+          "enabled_types": "Vælg de affaldstyper, der skal medtages i kalendere og sensorer."
         }
       },
       "customize_select": {
@@ -36932,6 +36934,7 @@
       "fetch_error": "Kilden returnerede et ugyldigt svar: \"{fetch_error_message}\". Tjek venligst dine argumenter og prøv igen.",
       "invalid_arg": "Argumentet er ugyldigt: \"{invalid_arg_message}\"",
       "fetch_empty": "Kilden returnerede et tomt svar. Tjek venligst dine argumenter og prøv igen.",
+      "invalid_waste_selection": "Vælg mindst én gyldig affaldstype.",
       "invalid_template": "Skabelonen er ugyldig. Tjek venligst din syntax og prøv igen.",
       "skip_additional": "Du kan ikke springe den nuværende og tilføje flere sensorer på samme tid.",
       "name_exists": "Sensor navnet findes allerede. Vælg venligst et andet navn.",

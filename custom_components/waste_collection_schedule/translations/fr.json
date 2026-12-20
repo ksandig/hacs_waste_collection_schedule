@@ -28,11 +28,13 @@
         "description": "Choisissez le niveau de détail souhaité pour cette intégration. Laissez vide si vous souhaitez simplement configurer un calendrier de base.",
         "data": {
           "show_customize_config": "Afficher les Configurations Personnalisées des Événements de Collecte",
-          "default_sensors": "Capteurs par défaut"
+          "default_sensors": "Capteurs par défaut",
+          "enabled_types": "Types de déchets"
         },
         "data_description": {
           "show_customize_config": "Sélectionnez ceci si vous souhaitez personnaliser les types de collecte.",
-          "default_sensors": "Choisissez les capteurs par défaut à créer. Ils peuvent être combinés avec vos propres capteurs."
+          "default_sensors": "Choisissez les capteurs par défaut à créer. Ils peuvent être combinés avec vos propres capteurs.",
+          "enabled_types": "Sélectionnez les types de déchets à inclure dans les calendriers et les capteurs."
         }
       },
       "customize_select": {
@@ -36925,6 +36927,7 @@
       }
     },
     "error": {
+      "invalid_waste_selection": "Sélectionnez au moins un type de déchet valide.",
       "invalid_sensor": "Vérifiez les paramètres du capteur, les modèles et la couleur #RRGGBB."
     }
   },

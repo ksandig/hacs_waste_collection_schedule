@@ -28,11 +28,13 @@
         "description": "Seleziona quanto dettagliata vuoi che sia la configurazione di questa integrazione. Lascia vuoto se desideri configurare solo un semplice calendario.",
         "data": {
           "show_customize_config": "Mostra Configurazioni di Personalizzazione Eventi di Raccolta",
-          "default_sensors": "Sensori predefiniti"
+          "default_sensors": "Sensori predefiniti",
+          "enabled_types": "Tipi di rifiuti"
         },
         "data_description": {
           "show_customize_config": "Seleziona questo se vuoi personalizzare i tipi di raccolta.",
-          "default_sensors": "Scegli quali sensori predefiniti creare. Possono essere combinati con sensori personalizzati."
+          "default_sensors": "Scegli quali sensori predefiniti creare. Possono essere combinati con sensori personalizzati.",
+          "enabled_types": "Seleziona i tipi di rifiuti da includere nei calendari e nei sensori."
         }
       },
       "customize_select": {
@@ -36925,6 +36927,7 @@
       }
     },
     "error": {
+      "invalid_waste_selection": "Seleziona almeno un tipo di rifiuto valido.",
       "invalid_weekday": "Giorno della settimana non valido. Si prega di fornire un giorno della settimana valido (MO, TU, WE, TH, FR, SA, SU).",
       "invalid_count": "Conteggio non valido. Si prega di fornire un numero valido.",
       "invalid_weekdays": "Formato del giorno della settimana non valido. Si prega di fornire uno (MO, TU, WE, TH, FR, SA, SU) o un dizionario come MO: 1.",

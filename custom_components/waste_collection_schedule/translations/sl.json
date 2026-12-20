@@ -27,10 +27,12 @@
         "title": "Select Configuration Details",
         "description": "Select How detailed you want to configure this integration. Leave empty if you only want to configure a basic calendar.",
         "data": {
-          "show_customize_config": "Show Collection Event Customize Configurations"
+          "show_customize_config": "Show Collection Event Customize Configurations",
+          "enabled_types": "Vrste odpadkov"
         },
         "data_description": {
-          "show_customize_config": "Select this if you want to customize the collection types."
+          "show_customize_config": "Select this if you want to customize the collection types.",
+          "enabled_types": "Izberite vrste odpadkov, ki bodo vključene v koledarje in senzorje."
         }
       },
       "customize_select": {
@@ -36923,6 +36925,7 @@
       }
     },
     "error": {
+      "invalid_waste_selection": "Izberite vsaj eno veljavno vrsto odpadkov.",
       "invalid_weekday": "Invalid weekday. Please provide a valid weekday (MO, TU, WE, TH, FR, SA, SU).",
       "invalid_count": "Invalid count. Please provide a valid number.",
       "invalid_weekdays": "Invalid Weekday format please proivde one (MO, TU, WE, TH, FR, SA, SU) or a dictonary like MO: 1.",
