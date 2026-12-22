@@ -259,7 +259,33 @@ async def test_overview_new_rules_use_canonical_key(running_entry, ha):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("key", ["Paper", "paper*"])
+@pytest.mark.parametrize(
+    ("running_entry", "key"),
+    [
+        (
+            {
+                "options": {
+                    "customize": {
+                        key: {
+                            "alias": "Blue",
+                            "icon": "mdi:trash-can",
+                            "picture": "/local/bin.png",
+                            "color": "#ABCDEF",
+                            "day_offset": 0,
+                            "show": False,
+                            "use_dedicated_calendar": True,
+                            "dedicated_calendar_title": "Blue calendar",
+                        },
+                        "glass": {"alias": "Glass"},
+                    }
+                }
+            },
+            key,
+        )
+        for key in ("Paper", "paper*")
+    ],
+    indirect=["running_entry"],
+)
 @pytest.mark.parametrize(
     "fields",
     [
@@ -273,20 +299,8 @@ async def test_customize_explicit_field_reset_preserves_rule(
     running_entry, ha, key, fields
 ):
     entry, _ = running_entry
-    rule = {
-        "alias": "Blue",
-        "icon": "mdi:trash-can",
-        "picture": "/local/bin.png",
-        "color": "#ABCDEF",
-        "day_offset": 0,
-        "show": False,
-        "use_dedicated_calendar": True,
-        "dedicated_calendar_title": "Blue calendar",
-    }
-    other = {"alias": "Glass"}
-    ha.config_entries.async_update_entry(
-        entry, options={**entry.options, "customize": {key: rule, "glass": other}}
-    )
+    rule = dict(entry.options["customize"][key])
+    other = dict(entry.options["customize"]["glass"])
     flow = SensorOptionsFlow(entry)
     flow.hass = ha
     form = await flow.async_step_waste_types()
